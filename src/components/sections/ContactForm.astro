@@ -1,0 +1,27 @@
+---
+/**
+ * Formulario de contacto: nombre, correo y mensaje.
+ *
+ * Aún no hay servicio de correo, así que el botón está deshabilitado (lo que
+ * también impide enviar con Intro). Al integrarlo, hay que definir el envío en
+ * el `<form>` y quitar `disabled` y el aviso.
+ */
+import Button from '../ui/Button.astro';
+import FormField from '../ui/FormField.astro';
+---
+
+<form
+  method="post"
+  aria-label="Formulario de contacto"
+  class="flex flex-col gap-5 rounded-2xl border border-outline bg-surface p-6 md:p-8"
+>
+  <FormField name="name" label="Nombre" autocomplete="name" />
+  <FormField name="email" label="Correo electrónico" type="email" autocomplete="email" />
+  <FormField name="message" label="Mensaje" rows={5} />
+  <Button type="submit" size="sm" disabled aria-describedby="contact-form-status">
+    Enviar mensaje
+  </Button>
+  <p id="contact-form-status" class="text-center text-body-sm text-text-muted">
+    El envío estará disponible muy pronto.
+  </p>
+</form>

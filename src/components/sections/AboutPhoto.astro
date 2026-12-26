@@ -1,0 +1,56 @@
+---
+/**
+ * Fotografía de perfil enmarcada como la captura de un instrumento científico.
+ *
+ * Tras ella hay un resplandor violeta que separa la silueta del fondo cuando la
+ * imagen es un recorte con transparencia. La lectura inferior son las coordenadas reales de la nebulosa
+ * de Orión (M42); como el resto del marco, es decorativa.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  /** Fotografía que se mostrará, recortada a proporción 4:5. */
+  photo: ImageMetadata;
+}
+
+const { photo } = Astro.props;
+
+/** Esquinas del visor: posición y lados visibles de cada una. */
+const corners = [
+  '-top-3 -left-3 rounded-tl-2xl border-t-2 border-l-2',
+  '-top-3 -right-3 rounded-tr-2xl border-t-2 border-r-2',
+  '-bottom-3 -left-3 rounded-bl-2xl border-b-2 border-l-2',
+  '-right-3 -bottom-3 rounded-br-2xl border-r-2 border-b-2',
+];
+---
+
+<div class="px-3 pt-3">
+  <div class="relative">
+    <div
+      class="aspect-4/5 overflow-hidden rounded-xl border border-outline bg-[radial-gradient(circle_at_50%_40%,var(--color-nebula-600),var(--color-nebula-700)_45%,var(--color-surface)_90%)]"
+    >
+      <Image
+        src={photo}
+        alt="Retrato de Juan Sebastián Astudillo Ordoñez"
+        widths={[400, 640, photo.width]}
+        sizes="(min-width: 48rem) 45vw, 28rem"
+        class="size-full object-cover object-bottom"
+      />
+    </div>
+    {
+      corners.map((corner) => (
+        <span aria-hidden="true" class:list={['absolute size-8 border-star-cyan/70', corner]} />
+      ))
+    }
+  </div>
+
+  <div
+    aria-hidden="true"
+    class="mt-6 flex flex-wrap justify-between gap-x-4 text-caption text-text-muted tabular-nums"
+  >
+    <span>AR 05h 35m 17s</span>
+    <span>DEC −05° 23′ 28″</span>
+    <span class="text-star-cyan">M42</span>
+  </div>
+</div>

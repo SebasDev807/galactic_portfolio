@@ -1,0 +1,52 @@
+---
+/**
+ * Escena decorativa del pie de página: un astronauta de espaldas contempla la
+ * Tierra junto a su módulo lunar.
+ *
+ * Se sitúa sobre `LunarSurface`, en el mismo contenedor. La Tierra sobresale por
+ * arriba, en el cielo con el que termina la sección anterior, así que el
+ * contenedor no debe recortar lo que exceda. `-translate-y-full` hace que `top`
+ * indique dónde se apoya cada elemento.
+ */
+import { Image } from 'astro:assets';
+import earth from '../../assets/planets/earth.webp';
+import astronaut from '../../assets/people/me_2.webp';
+import lunarModule from '../../assets/spacecraft/lunar_module.webp';
+
+/**
+ * `width` es el ancho del archivo generado: el doble del mostrado, aproximadamente.
+ * `shadow` ajusta la sombra en el suelo a los pies de cada imagen.
+ */
+const standing = [
+  {
+    src: lunarModule,
+    width: 576,
+    class: 'top-44 right-0 w-36 md:right-[4%] md:w-56 lg:top-52 lg:right-[6%] lg:w-72 2xl:top-64',
+    shadow: 'inset-x-[8%] bottom-[5%] h-[12%]',
+  },
+  {
+    src: astronaut,
+    width: 312,
+    class:
+      'top-44 right-[38%] w-24 md:right-[36%] md:w-32 lg:top-48 lg:right-[30%] lg:w-39 2xl:top-60',
+    shadow: 'inset-x-[20%] bottom-[4%] h-[5%]',
+  },
+];
+---
+
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+  <Image
+    src={earth}
+    alt=""
+    width={448}
+    class="absolute -top-16 left-0 w-28 md:-top-32 md:left-[10%] md:w-44 lg:-top-42 lg:left-[14%] lg:w-56"
+  />
+  {
+    standing.map(({ src, width, class: placement, shadow }) => (
+      <div class:list={['absolute -translate-y-full', placement]}>
+        <span class:list={['absolute rounded-[50%] bg-outline/50 blur-sm', shadow]} />
+        <Image src={src} alt="" width={width} class="relative w-full" />
+      </div>
+    ))
+  }
+</div>

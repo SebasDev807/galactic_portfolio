@@ -1,0 +1,58 @@
+---
+/**
+ * Cuerpos celestes decorativos de «Mis habilidades»: una galaxia en la esquina
+ * superior derecha y Júpiter con sus lunas en la inferior izquierda.
+ *
+ * Acompañan a las órbitas: tamaño y posición son porcentajes del sistema
+ * planetario, así que se escalan con él y conservan la distancia. Flotan
+ * suavemente (salvo con movimiento reducido) y se ocultan a los lectores de
+ * pantalla (`alt=""`). Requiere un contenedor posicionado con las medidas del
+ * sistema, dentro de una sección que recorte lo que sobresale.
+ */
+import { Image } from 'astro:assets';
+import galaxy from '../../assets/deep-space/galaxy.webp';
+import jupiter from '../../assets/planets/jupiter.webp';
+
+/** `delay` desfasa la flotación para que no se muevan a la vez. */
+const bodies = [
+  {
+    src: galaxy,
+    delay: 0,
+    sizes: '(min-width: 72rem) 28rem, 40vw',
+    class:
+      'galaxy -top-[12%] -right-[17%] w-[40%] opacity-80 md:-top-[17%] md:-right-[19%] md:w-[38%] xl:-top-[12%] xl:-right-[22%]',
+  },
+  {
+    src: jupiter,
+    delay: 4,
+    sizes: '(min-width: 72rem) 27rem, 44vw',
+    class:
+      'jupiter -bottom-[20%] -left-[14%] w-[44%] opacity-85 md:-bottom-[29%] md:-left-[11%] md:w-[38%] xl:-left-[14%]',
+  },
+];
+---
+
+{
+  bodies.map(({ src, delay, sizes, class: placement }) => (
+    <Image
+      src={src}
+      alt=""
+      widths={[288, 480, 768, src.width]}
+      sizes={sizes}
+      style={{ animationDelay: `${-delay}s` }}
+      class:list={['pointer-events-none absolute -z-10 motion-safe:animate-float', placement]}
+    />
+  ))
+}
+
+<style>
+  /* Funde el borde azulado del recorte original con el fondo de la sección. */
+  .galaxy {
+    mask-image: radial-gradient(circle closest-side, black 45%, transparent 88%);
+  }
+
+  /* Conserva las lunas y elimina el ruido de las esquinas del recorte. */
+  .jupiter {
+    mask-image: radial-gradient(circle closest-side, black 94%, transparent 97%);
+  }
+</style>

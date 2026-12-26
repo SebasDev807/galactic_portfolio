@@ -1,0 +1,90 @@
+---
+/**
+ * Sección «Sobre mí» de la página de inicio, planteada como un perfil de misión.
+ *
+ * En escritorio es una composición asimétrica: la fotografía ocupa la columna
+ * estrecha, sobre un diagrama orbital, y la presentación la ancha. Debajo, la
+ * trayectoria cruza todo el ancho. En móvil todo se apila en orden de lectura:
+ * nombre, fotografía, descripción y trayectoria.
+ *
+ * Para cambiar la fotografía basta con modificar la importación de `profilePhoto`.
+ *
+ * El relleno superior reserva sitio al agujero negro decorativo sobre el texto.
+ *
+ * El encuadre del fondo se desplaza a la izquierda para mostrar la nebulosa y
+ * dejar fuera del texto las estrellas más brillantes.
+ */
+import background from '../../assets/backgrounds/bg_1.webp';
+import profilePhoto from '../../assets/people/me_real.webp';
+import Reveal from '../ui/Reveal.astro';
+import SectionBackdrop from '../ui/SectionBackdrop.astro';
+import AboutBlackHole from './AboutBlackHole.astro';
+import AboutOrbits from './AboutOrbits.astro';
+import AboutPhoto from './AboutPhoto.astro';
+import AboutTrajectory from './AboutTrajectory.astro';
+---
+
+<section id="sobre-mi" aria-labelledby="about-title" class="relative isolate overflow-hidden">
+  <SectionBackdrop src={background} class="object-[15%] md:object-[10%] lg:object-left" />
+  <AboutBlackHole />
+
+  <div class="mx-auto max-w-screen-2xl px-4 pt-52 pb-24 sm:px-6 md:py-36 lg:px-8">
+    <div
+      class="grid gap-x-12 gap-y-10 md:grid-cols-12 md:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-12"
+    >
+      <Reveal class="md:col-span-7 md:col-start-6 md:pt-10 lg:pt-24">
+        <p
+          class="flex items-center gap-4 text-body-sm font-medium tracking-wider text-star-cyan uppercase"
+        >
+          <span lang="en">Mission profile // 001</span>
+          <span aria-hidden="true" class="h-px max-w-24 flex-1 bg-star-cyan/40"></span>
+        </p>
+        <h2 id="about-title" class="mt-6 font-heading text-h1 font-extrabold tracking-tight">
+          <span class="sr-only">Sobre mí:</span>
+          <span class="block">Juan Sebastián</span>
+          <span class="block">Astudillo Ordoñez</span>
+        </h2>
+        <p class="mt-5 font-heading text-h4 font-semibold text-nebula-300">
+          Desarrollo web <span aria-hidden="true" class="mx-1 text-outline">/</span>
+          <span class="sr-only">y</span>
+          <span class="inline-block">Computación astrofísica</span>
+        </p>
+      </Reveal>
+
+      <div
+        class="relative mx-auto w-full max-w-sm md:col-span-5 md:col-start-1 md:row-span-2 md:row-start-1 md:max-w-none md:self-start"
+      >
+        <AboutOrbits />
+        <Reveal delay={150}>
+          <AboutPhoto photo={profilePhoto} />
+        </Reveal>
+      </div>
+
+      <Reveal
+        delay={150}
+        class="flex max-w-2xl flex-col gap-6 text-body-lg text-text-secondary md:col-span-7 md:col-start-6"
+      >
+        <p>
+          Soy Tecnólogo en Desarrollo de Software y estudiante de Ingeniería Informática, con
+          enfoque en el <strong>desarrollo de aplicaciones web</strong> y la <strong>computación astrofísica</strong>. Cuento con conocimientos en desarrollo frontend,
+          diseño de interfaces, programación y construcción de aplicaciones web, además de interés en
+          aplicar métodos computacionales al modelado y simulación de fenómenos físicos y
+          astronómicos.
+        </p>
+        <p>
+          Me apasiona integrar la ingeniería de software con la ciencia, explorando áreas como la <strong>mecánica orbital</strong>, la <strong>simulación gravitacional</strong> y el <strong>análisis matemático</strong>. Disfruto enfrentar problemas complejos, desarrollar
+          soluciones tecnológicas y transformar conceptos científicos en modelos computacionales.
+        </p>
+      </Reveal>
+    </div>
+
+    <AboutTrajectory />
+  </div>
+</section>
+
+<style>
+  strong {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+</style>

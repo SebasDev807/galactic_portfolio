@@ -1,0 +1,38 @@
+---
+/**
+ * Lista de canales de contacto de `data/contact.ts`.
+ *
+ * Los canales sin enlace se muestran atenuados como «Próximamente» y no son
+ * interactivos.
+ */
+import { Icon } from 'astro-icon/components';
+import { contactChannels, getLinkAttributes } from '../../data/contact';
+---
+
+<ul aria-label="Canales de contacto" class="flex w-full flex-col gap-3">
+  {
+    contactChannels.map(({ label, icon, handle, href }) => {
+      const Tag = href ? 'a' : 'div';
+      const link = getLinkAttributes(href);
+
+      return (
+        <li>
+          <Tag
+            {...link}
+            class:list={[
+              'flex items-center gap-4 rounded-xl border border-outline bg-surface px-5 py-4',
+              href && 'focus-ring transition-colors hover:border-nebula-500 hover:bg-surface-hover',
+            ]}
+          >
+            <Icon name={icon} aria-hidden="true" class="size-6 shrink-0 text-nebula-300" />
+            <span class="font-semibold">{label}</span>
+            <span class="ml-auto text-body-sm text-text-muted">
+              {href ? handle : 'Próximamente'}
+            </span>
+            {link.target && <span class="sr-only">(se abre en otra pestaña)</span>}
+          </Tag>
+        </li>
+      );
+    })
+  }
+</ul>

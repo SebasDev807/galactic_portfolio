@@ -1,0 +1,98 @@
+---
+/**
+ * Pie de página común a todo el sitio, ambientado en la superficie de la Luna.
+ *
+ * Muestra la marca, los enlaces de navegación (`data/navigation.ts`) y los
+ * canales de contacto con enlace (`data/contact.ts`). El color superior es el
+ * mismo con el que termina `ContactHorizon`, para enlazar sin cortes.
+ *
+ * Al ser claro el suelo, el texto es oscuro y el foco usa un violeta intenso en
+ * lugar de `focus-ring`. El logo, de tonos claros, va dentro de un cráter. Por
+ * debajo de `md`, todo el contenido se centra.
+ */
+import { Icon } from 'astro-icon/components';
+import Logo from '../../assets/brand/logo.svg';
+import { contactChannels, getLinkAttributes } from '../../data/contact';
+import { contactCta, navigation } from '../../data/navigation';
+import { site } from '../../data/site';
+import LunarScene from './LunarScene.astro';
+import LunarSurface from './LunarSurface.astro';
+
+const channels = contactChannels.filter(({ href }) => href);
+const year = new Date().getFullYear();
+
+const focusClass =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nebula-700';
+const linkClass = `inline-flex items-center gap-3 rounded-md py-1 text-body-lg whitespace-nowrap font-semibold transition-colors hover:text-nebula-700 hover:underline ${focusClass}`;
+---
+
+<footer class="relative isolate bg-nebula-700 text-deep">
+  <LunarSurface />
+  <LunarScene />
+
+  <div class="mx-auto max-w-screen-2xl px-4 pt-96 pb-8 sm:px-6 md:pt-72 lg:px-8 2xl:pt-96">
+    <div class="grid gap-10 text-center sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr] md:text-left">
+      <div class="sm:col-span-2 md:col-span-1">
+        <a
+          href="/#inicio"
+          aria-label={site.title}
+          class:list={[
+            'crater inline-block rounded-[50%] px-8 py-2',
+            focusClass,
+          ]}
+        >
+          <Logo class="h-20 w-auto" aria-hidden="true" role="presentation" />
+        </a>
+        <p class="mx-auto mt-4 max-w-sm text-body-lg font-semibold text-balance md:mx-0">
+          Desarrollo web y simuladores aeroespaciales, con los ojos en el espacio.
+        </p>
+      </div>
+
+      <nav aria-labelledby="footer-nav-title">
+        <h2 id="footer-nav-title" class="text-h4 font-extrabold">Navegación</h2>
+        <ul class="mt-3 flex flex-col items-center gap-1 md:items-start">
+          {
+            [...navigation, contactCta].map(({ label, href }) => (
+              <li>
+                <a href={href} class={linkClass}>
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div>
+        <h2 id="footer-contact-title" class="text-h4 font-extrabold">Contacto</h2>
+        <ul aria-labelledby="footer-contact-title" class="mt-3 flex flex-col items-center gap-1 md:items-start">
+          {
+            channels.map(({ label, icon, href }) => (
+              <li>
+                <a {...getLinkAttributes(href)} class={linkClass}>
+                  <Icon name={icon} aria-hidden="true" class="size-5 text-nebula-700" />
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <p class="mt-10 border-t-2 border-outline/40 pt-6 text-center text-body font-semibold">
+      © {year} Juan Sebastián Astudillo Ordoñez
+    </p>
+  </div>
+</footer>
+
+<style>
+  /* Fondo oscuro para el logo, borde iluminado y sombra que lo funde con el suelo. */
+  .crater {
+    background: linear-gradient(var(--color-deep) 55%, var(--color-surface-hover));
+    box-shadow:
+      inset 0 0.5rem 1rem var(--color-void),
+      0 0 0 0.375rem color-mix(in srgb, var(--color-astronaut-white) 60%, transparent),
+      0 0.5rem 1.5rem 0.5rem color-mix(in srgb, var(--color-outline) 30%, transparent);
+  }
+</style>

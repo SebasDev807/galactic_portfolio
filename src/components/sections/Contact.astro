@@ -1,0 +1,45 @@
+---
+/**
+ * Sección «Contacto», que cierra la página de inicio.
+ *
+ * Reúne el avatar, los canales de contacto y el formulario. El relleno inferior
+ * deja sitio al difuminado estrellado de `ContactHorizon`.
+ *
+ * Para cambiar el avatar basta con modificar la importación de `avatar`.
+ */
+import avatar from '../../assets/people/avatar.webp';
+import Reveal from '../ui/Reveal.astro';
+import ContactAvatar from './ContactAvatar.astro';
+import ContactChannels from './ContactChannels.astro';
+import ContactForm from './ContactForm.astro';
+import ContactHorizon from './ContactHorizon.astro';
+---
+
+<section
+  id="contacto"
+  aria-labelledby="contact-title"
+  class="relative isolate overflow-hidden"
+>
+  <ContactHorizon />
+
+  <div class="mx-auto max-w-6xl px-4 pt-24 pb-36 sm:px-6 md:pt-32 md:pb-48 lg:px-8">
+    <Reveal class="text-center">
+      <h2 id="contact-title" class="text-h1 font-bold text-balance">
+        Trabajemos <span class="text-gradient">juntos</span>
+      </h2>
+      <p class="mx-auto mt-4 max-w-2xl text-body-lg text-balance text-text-secondary">
+        ¿Tienes un proyecto o una idea en mente? Escríbeme y la ponemos en órbita.
+      </p>
+    </Reveal>
+
+    <div class="mt-12 grid items-center gap-10 md:grid-cols-2 lg:gap-16">
+      <Reveal class="flex flex-col items-center gap-8">
+        <ContactAvatar avatar={avatar} />
+        <ContactChannels />
+      </Reveal>
+      <Reveal delay={150}>
+        <ContactForm />
+      </Reveal>
+    </div>
+  </div>
+</section>

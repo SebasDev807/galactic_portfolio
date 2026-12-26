@@ -1,0 +1,104 @@
+---
+/**
+ * Tecnología dibujada como un planeta: un disco del color de su marca con el
+ * icono dentro y el nombre debajo. Al señalarlo o enfocarlo crece, se ilumina y
+ * muestra su descripción en un marco flotante (`SkillTooltip.astro`).
+ *
+ * El nombre no ocupa espacio en la maquetación, de modo que el centro del
+ * componente es el del disco. El tamaño procede de `--planet-size` y
+ * `--core-size`, definidas por `SkillsOrbits.astro`.
+ */
+import { Icon } from 'astro-icon/components';
+import type { Skill } from '../../data/skills';
+import SkillTooltip from './SkillTooltip.astro';
+
+interface Props {
+  /** Tecnología que se representa. */
+  skill: Skill;
+  /**
+   * Dibuja el cuerpo central: más grande, con resplandor y con el nombre solo
+   * para lectores de pantalla. Pensado para el icono de TypeScript, cuyas letras
+   * son huecos de un cuadrado: este se funde con el disco y ellas quedan en blanco.
+   */
+  core?: boolean;
+}
+
+const { skill, core = false } = Astro.props;
+const { name, icon, color, darkIcon = false } = skill;
+const tooltipId = `skill-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<div
+  data-skill
+  class:list={[
+    'planet relative transition duration-300 hover:scale-115 has-focus-visible:scale-115',
+    { core },
+  ]}
+  style={{ '--brand': color }}
+>
+  <button type="button" aria-describedby={tooltipId} class="focus-ring block rounded-full">
+    <span
+      class:list={[
+        'disc relative grid place-items-center overflow-hidden rounded-full bg-(--brand) transition-shadow duration-300',
+        darkIcon ? 'text-void' : 'text-text-primary',
+      ]}
+    >
+      {
+        core ? (
+          <span class="relative block size-[68%] -translate-x-[5%] -translate-y-[19%]">
+            <span class="absolute inset-[5%] bg-text-primary" />
+            <Icon name={icon} aria-hidden="true" class="relative size-full text-(--brand)" />
+          </span>
+        ) : (
+          <Icon name={icon} aria-hidden="true" class="size-[58%]" />
+        )
+      }
+    </span>
+    <span
+      class:list={[
+        core
+          ? 'sr-only'
+          : 'name absolute top-full left-1/2 -translate-x-1/2 text-[0.6875rem] leading-tight font-medium whitespace-nowrap text-text-secondary transition-colors md:text-caption md:leading-tight',
+      ]}
+    >
+      {name}
+    </span>
+  </button>
+  <SkillTooltip id={tooltipId} skill={skill} core={core} />
+</div>
+
+<style>
+  .disc {
+    width: var(--planet-size);
+    height: var(--planet-size);
+  }
+
+  /* Sombra del borde inferior: da volumen de esfera sin alterar el color. */
+  .disc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at 35% 30%,
+      transparent 55%,
+      color-mix(in srgb, var(--color-void) 45%, transparent)
+    );
+  }
+
+  .core .disc {
+    width: var(--core-size);
+    height: var(--core-size);
+    box-shadow:
+      0 0 0 0.6cqw color-mix(in srgb, var(--brand) 25%, transparent),
+      0 0 6cqw color-mix(in srgb, var(--brand) 70%, transparent);
+  }
+
+  .planet:not(.core):is(:hover, :has(:focus-visible)) .disc {
+    box-shadow: 0 0 2rem color-mix(in srgb, var(--brand) 75%, transparent);
+  }
+
+  .planet:is(:hover, :has(:focus-visible)) .name {
+    color: var(--color-text-primary);
+  }
+</style>

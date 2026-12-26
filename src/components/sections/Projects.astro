@@ -1,0 +1,40 @@
+---
+/**
+ * Sección «Proyectos» de la página de inicio.
+ *
+ * Muestra los proyectos de `content/projects/`, del más reciente al más antiguo.
+ * Para añadir uno basta con crear su archivo Markdown.
+ */
+import { getCollection } from 'astro:content';
+import Reveal from '../ui/Reveal.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
+);
+---
+
+<section id="proyectos" aria-labelledby="projects-title">
+  <div class="mx-auto max-w-screen-2xl px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+    <Reveal class="text-center">
+      <h2 id="projects-title" class="text-h1 font-bold text-balance">
+        Mis <span class="text-gradient">proyectos</span>
+      </h2>
+      <p class="mx-auto mt-4 max-w-2xl text-body-lg text-balance text-text-secondary">
+        Simuladores, juegos y herramientas donde se cruzan el código, la física y el espacio.
+      </p>
+    </Reveal>
+
+    <ul class="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-2 lg:gap-8">
+      {
+        projects.map((project, index) => (
+          <li>
+            <Reveal delay={(index % 2) * 150} class="h-full">
+              <ProjectCard project={project} />
+            </Reveal>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

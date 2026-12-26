@@ -1,0 +1,37 @@
+---
+/**
+ * Estrella luminosa decorativa de cuatro puntas.
+ *
+ * Brilla y se atenúa en bucle, salvo que el usuario prefiera reducir el
+ * movimiento. Es puramente visual, por lo que se oculta a los lectores de
+ * pantalla. No define su posición: se indica mediante `class`.
+ */
+interface Props {
+  /** Ancho y alto en píxeles. Por defecto, `20`. */
+  size?: number;
+  /**
+   * Segundos de desfase del parpadeo. Usar valores distintos evita que varias
+   * estrellas brillen a la vez. Por defecto, `0`.
+   */
+  delay?: number;
+  /** Clases adicionales, por ejemplo para posicionarla. */
+  class?: string;
+}
+
+const { size = 20, delay = 0, class: className } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  aria-hidden="true"
+  style={{ animationDelay: `${-delay}s` }}
+  class:list={[
+    'pointer-events-none text-starlight drop-shadow-[0_0_6px_var(--color-starlight)] motion-safe:animate-twinkle',
+    className,
+  ]}
+>
+  <path d="M12 0c.8 8 4 11.2 12 12-8 .8-11.2 4-12 12-.8-8-4-11.2-12-12 8-.8 11.2-4 12-12Z"></path>
+</svg>

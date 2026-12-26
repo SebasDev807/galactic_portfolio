@@ -1,0 +1,41 @@
+---
+/**
+ * Cierre decorativo de la página: el fondo se vuelve cada vez más púrpura hacia
+ * abajo, con estrellas que se concentran donde el color es más intenso.
+ *
+ * Requiere una sección posicionada con su propio contexto de apilamiento
+ * (`relative isolate`), en la que queda detrás del contenido.
+ */
+import Star from '../ui/Star.astro';
+
+/** Estrellas del cierre, con posiciones relativas a la franja difuminada. */
+const stars = [
+  { size: 8, delay: 0.6, class: 'bottom-[82%] left-[4%]' },
+  { size: 10, delay: 1.9, class: 'bottom-[74%] right-[3%]' },
+  { size: 9, delay: 2.7, class: 'bottom-[55%] left-[2%]' },
+  { size: 12, delay: 0.3, class: 'bottom-[46%] right-[4%]' },
+  { size: 14, delay: 1.4, class: 'bottom-[24%] left-[7%]' },
+  { size: 9, delay: 2.2, class: 'bottom-[20%] left-[21%]' },
+  { size: 18, delay: 0.8, class: 'bottom-[15%] left-[36%]' },
+  { size: 10, delay: 1.7, class: 'bottom-[21%] left-[52%]' },
+  { size: 15, delay: 2.9, class: 'bottom-[16%] right-[27%]' },
+  { size: 11, delay: 0.1, class: 'bottom-[23%] right-[10%]' },
+  { size: 20, delay: 2.4, class: 'bottom-[7%] left-[13%]' },
+  { size: 10, delay: 1.1, class: 'bottom-[4%] left-[29%]' },
+  { size: 13, delay: 0.5, class: 'bottom-[8%] left-[47%]' },
+  { size: 9, delay: 2.0, class: 'bottom-[3%] right-[38%]' },
+  { size: 22, delay: 1.5, class: 'bottom-[6%] right-[16%]' },
+  { size: 12, delay: 2.6, class: 'bottom-[3%] right-[4%]' },
+];
+---
+
+<div
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-transparent via-nebula-900 via-65% to-nebula-700"
+>
+  {
+    stars.map(({ size, delay, class: placement }) => (
+      <Star size={size} delay={delay} class={`absolute ${placement}`} />
+    ))
+  }
+</div>

@@ -1,0 +1,191 @@
+---
+/**
+ * Barra de navegación principal del sitio.
+ *
+ * Muestra el logo (SVG en línea, enlazado a la página de inicio), los
+ * enlaces definidos en `data/navigation.ts` y un botón de contacto destacado
+ * (`contactCta`).
+ * - Escritorio (`lg` en adelante): rejilla de tres columnas con la marca a la
+ *   izquierda, los enlaces centrados y el botón de contacto a la derecha.
+ * - Móvil y tablet: los enlaces se ocultan tras un botón que despliega el menú.
+ *
+ * El enlace de la sección visible recibe `aria-current="location"` mediante el
+ * script, y se refleja con texto principal y un subrayado con el gradiente
+ * oficial.
+ *
+ * La visibilidad del menú móvil depende solo de CSS (`peer-aria-expanded`):
+ * el script únicamente sincroniza `aria-expanded` en el botón, sin hidratar
+ * ningún componente. El menú se cierra al pulsar un enlace o la tecla Escape.
+ *
+ * El menú móvil se despliega hacia abajo animando la fila de una rejilla
+ * (`0fr` → `1fr`), lo que permite transicionar hasta su altura natural. Cerrado
+ * queda `invisible` para excluirlo del foco y de los lectores de pantalla. Se
+ * superpone al contenido para que abrirlo o cerrarlo no cambie la altura de la
+ * página, lo que desviaría el desplazamiento hacia las anclas. La
+ * animación se omite con `prefers-reduced-motion`.
+ */
+import { site } from '../../data/site';
+import { navigation, contactCta } from '../../data/navigation';
+import Button from '../ui/Button.astro';
+import Logo from '../../assets/brand/logo.svg';
+
+const menuId = 'primary-navigation';
+---
+
+<header class="sticky top-0 z-50 border-b border-outline bg-deep/90 backdrop-blur">
+  <nav
+    aria-label="Principal"
+    class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between px-4 py-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8 lg:px-8"
+  >
+    <!-- El logo es solo visual: `aria-label` da al enlace su nombre accesible. -->
+    <a href="/#inicio" aria-label={site.title} class="focus-ring block justify-self-start rounded-md">
+      <Logo class="h-20 w-auto" aria-hidden="true" role="presentation" />
+    </a>
+
+    <button
+      type="button"
+      aria-label="Menú de navegación"
+      aria-expanded="false"
+      aria-controls={menuId}
+      data-nav-toggle
+      class="focus-ring peer group rounded-md p-2 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary lg:hidden"
+    >
+      <svg
+        class="size-6 group-aria-expanded:hidden"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+      <svg
+        class="hidden size-6 group-aria-expanded:block"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+
+    <!--
+      En escritorio ambos contenedores usan `display: contents`, de modo que la
+      lista y el botón de contacto ocupan directamente las columnas central y
+      derecha. En móvil, el interior recorta el contenido durante la animación;
+      sus márgenes laterales y el relleno final evitan recortar el anillo de foco.
+    -->
+    <div
+      id={menuId}
+      class="invisible absolute inset-x-0 top-full grid grid-rows-[0fr] border-b border-outline bg-deep px-4 opacity-0 sm:px-6 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out peer-aria-expanded:visible peer-aria-expanded:grid-rows-[1fr] peer-aria-expanded:opacity-100 motion-reduce:transition-none lg:visible lg:contents"
+    >
+      <div class="-mx-1 flex min-h-0 flex-col gap-2 overflow-hidden px-1 lg:contents">
+        <ul class="flex flex-col gap-1 pt-4 lg:flex-row lg:items-center lg:pt-0 lg:gap-10">
+          {
+            navigation.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  data-nav-link
+                  class="focus-ring relative block rounded-md px-3 py-2 text-body-lg font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary aria-[current=location]:text-text-primary lg:px-0 lg:py-1 lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-1 lg:after:h-0.5 lg:after:scale-x-0 lg:after:rounded-full lg:after:bg-gradient-primary lg:after:transition-transform lg:hover:bg-transparent lg:aria-[current=location]:after:scale-x-100"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="pt-2 pb-4 lg:justify-self-end lg:py-0">
+          <Button href={contactCta.href} size="sm" class="w-full lg:w-auto">
+            {contactCta.label}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  /**
+   * Conecta el botón del menú móvil con su lista de enlaces.
+   *
+   * Alterna `aria-expanded` al pulsar el botón y lo restablece al elegir un
+   * enlace o pulsar Escape (devolviendo el foco al botón en este caso).
+   * No hace nada si el botón o el menú no existen en la página.
+   */
+  function setupMobileMenu(): void {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+    const menuId = toggle?.getAttribute('aria-controls');
+    const menu = menuId ? document.getElementById(menuId) : null;
+    if (!toggle || !menu) return;
+
+    const setOpen = (open: boolean): void => {
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const isOpen = (): boolean => toggle.getAttribute('aria-expanded') === 'true';
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof HTMLAnchorElement) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  /**
+   * Resalta el enlace de la sección que cruza el centro de la ventana.
+   *
+   * El ancla puede ser la propia sección o un elemento interior: en ambos casos se
+   * observa la sección completa. Ignora los enlaces cuya sección no existe en la página. Si ninguna sección
+   * ocupa el centro, conserva el último enlace resaltado.
+   */
+  function setupActiveSection(): void {
+    const linksById = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((link) => {
+      linksById.set(link.hash.slice(1), link);
+    });
+
+    const idsBySection = new Map<Element, string>();
+    const centeredIds = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          const id = idsBySection.get(target);
+          if (!id) continue;
+          if (isIntersecting) centeredIds.add(id);
+          else centeredIds.delete(id);
+        }
+        // En el límite exacto entre dos secciones coinciden ambas: gana la última.
+        const activeId = [...linksById.keys()].findLast((id) => centeredIds.has(id));
+        if (!activeId) return;
+        linksById.forEach((link, id) => {
+          if (id === activeId) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+
+    linksById.forEach((_, id) => {
+      const anchor = document.getElementById(id);
+      if (!anchor) return;
+      const section = anchor.closest('section') ?? anchor;
+      idsBySection.set(section, id);
+      observer.observe(section);
+    });
+  }
+
+  setupMobileMenu();
+  setupActiveSection();
+</script>

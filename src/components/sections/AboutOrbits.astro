@@ -1,0 +1,40 @@
+---
+/**
+ * Diagrama orbital decorativo situado detrás de la fotografía de «Sobre mí».
+ *
+ * Dibuja órbitas concéntricas, una escala graduada y dos cuerpos que las
+ * recorren muy despacio (quietos con movimiento reducido). Se centra en su
+ * contenedor, que debe estar posicionado, y sobresale de él; la sección recorta
+ * lo que exceda. En escritorio se desvanece hacia la derecha para no cruzar el
+ * texto contiguo. Se oculta a los lectores de pantalla.
+ */
+---
+
+<svg
+  viewBox="0 0 800 800"
+  fill="none"
+  aria-hidden="true"
+  class="pointer-events-none absolute top-1/2 left-1/2 -z-10 w-[150%] max-w-none -translate-1/2 md:w-[190%] md:mask-r-from-65% md:mask-r-to-84%"
+>
+  <g class="stroke-star-cyan/25">
+    <circle cx="400" cy="400" r="260"></circle>
+    <circle cx="400" cy="400" r="318" stroke-dasharray="2 10"></circle>
+    <circle cx="400" cy="400" r="385"></circle>
+    <!-- Escala graduada: un trazo corto y ancho cada 5 grados (`pathLength` = 72). -->
+    <circle
+      cx="400"
+      cy="400"
+      r="378"
+      stroke-width="10"
+      pathLength="72"
+      stroke-dasharray="0.04 0.96"></circle>
+    <path d="M400 0v800M0 400h800" stroke-dasharray="1 7"></path>
+  </g>
+  <g class="origin-center motion-safe:animate-orbit">
+    <circle cx="584" cy="216" r="6" class="fill-star-cyan"></circle>
+  </g>
+  <g class="origin-center motion-safe:animate-orbit [animation-duration:240s]">
+    <circle cx="128" cy="128" r="9" class="fill-nebula-400"></circle>
+    <circle cx="128" cy="128" r="17" class="stroke-nebula-400/50"></circle>
+  </g>
+</svg>

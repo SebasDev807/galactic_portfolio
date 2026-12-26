@@ -1,0 +1,76 @@
+---
+/**
+ * Superficie lunar decorativa que cubre todo el pie de página.
+ *
+ * Requiere un contenedor posicionado con su propio contexto de apilamiento
+ * (`relative isolate`). El suelo es claro en toda su extensión, por lo que el
+ * texto que lleve encima debe ser oscuro. En pantallas estrechas se recorta por
+ * los lados. Bajo el horizonte, los cráteres ocupan los huecos entre las columnas
+ * de texto, y los centrales se ocultan cuando no hay hueco suficiente.
+ */
+
+/** Cráteres: centro y radio horizontal, en unidades del `viewBox`. */
+const craters: { cx: number; cy: number; rx: number; class?: string }[] = [
+  { cx: 130, cy: 150, rx: 62 },
+  { cx: 330, cy: 205, rx: 34 },
+  { cx: 395, cy: 118, rx: 22 },
+  { cx: 560, cy: 160, rx: 58 },
+  { cx: 700, cy: 104, rx: 20 },
+  { cx: 745, cy: 222, rx: 44 },
+  { cx: 860, cy: 140, rx: 36 },
+  { cx: 1010, cy: 215, rx: 26 },
+  { cx: 1090, cy: 132, rx: 24 },
+  { cx: 1240, cy: 256, rx: 56 },
+  { cx: 560, cy: 350, rx: 54, class: 'max-xl:hidden' },
+  { cx: 1366, cy: 370, rx: 46 },
+  { cx: 625, cy: 500, rx: 38, class: 'max-xl:hidden' },
+  { cx: 1340, cy: 545, rx: 62 },
+];
+
+/** Piedras y pequeños impactos que dan textura al suelo. */
+const pebbles = [
+  [60, 210], [235, 128], [262, 172], [430, 178], [468, 122], [500, 226], [640, 128], [655, 190],
+  [782, 122], [800, 172], [925, 176], [948, 116], [1040, 168], [1150, 196], [1180, 128], [1390, 150],
+  [1310, 460], [1400, 470], [1290, 680],
+];
+---
+
+<svg
+  viewBox="0 0 1440 800"
+  preserveAspectRatio="xMidYMin slice"
+  fill="none"
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 -z-10 size-full"
+>
+  <defs>
+    <linearGradient id="lunar-ground" x1="0" y1="60" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--color-astronaut-white)"></stop>
+      <!-- Gris lunar: mezcla de dos tonos de la paleta para que no tire a violeta. -->
+      <stop
+        offset="1"
+        stop-color="color-mix(in srgb, var(--color-astronaut-white) 78%, var(--color-outline))"></stop>
+    </linearGradient>
+  </defs>
+
+  <path
+    d="M0 112C90 100 150 104 230 92S350 82 420 80 540 66 640 68 800 62 880 70 1020 74 1090 84 1230 90 1300 104 1400 108 1440 116V800H0Z"
+    fill="url(#lunar-ground)"></path>
+  <!-- Mares: manchas de terreno más oscuro. -->
+  <g class="fill-outline/15">
+    <path d="M190 140c60-22 150-14 190 6s-30 34-90 30-150-16-100-36Z"></path>
+    <path d="M610 150c70-26 190-20 230 4s-40 40-120 36-170-16-110-40Z"></path>
+    <path d="M1080 170c50-18 130-12 150 6s-40 28-90 24-110-12-60-30Z"></path>
+    <path d="M-40 420c90-40 260-30 330 20s-60 90-190 80-240-50-140-100Z"></path>
+    <path d="M1010 640c100-50 330-60 430-10s-20 110-190 110-350-50-240-100Z"></path>
+  </g>
+  {
+    craters.map(({ cx, cy, rx, class: visibility }) => (
+      <g class={visibility}>
+        <ellipse cx={cx} cy={cy} rx={rx} ry={rx * 0.3} class="fill-astronaut-white/45" />
+        <ellipse cx={cx} cy={cy} rx={rx * 0.86} ry={rx * 0.23} class="fill-outline" />
+        <ellipse cx={cx} cy={cy + rx * 0.07} rx={rx * 0.72} ry={rx * 0.15} class="fill-text-muted/60" />
+      </g>
+    ))
+  }
+  {pebbles.map(([cx, cy]) => <ellipse cx={cx} cy={cy} rx="5" ry="2" class="fill-outline/60" />)}
+</svg>

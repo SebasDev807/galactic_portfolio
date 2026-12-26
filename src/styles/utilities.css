@@ -1,0 +1,51 @@
+/*
+ * Utilidades CSS personalizadas no cubiertas por Tailwind.
+ *
+ * Declararlas con `@utility` para que admitan variantes
+ * (`hover:`, `md:`, etc.) igual que las utilidades nativas.
+ */
+
+/* Fondo con el gradiente principal: botones y llamadas a la acción. */
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+/* Fondo con el gradiente decorativo: uso puntual en fondos y adornos. */
+@utility bg-gradient-decorative {
+  background-image: var(--gradient-decorative);
+}
+
+/* Texto con el gradiente de títulos destacados. */
+@utility text-gradient {
+  background-image: var(--gradient-heading);
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * Contorno de foco visible para navegación con teclado. Compartido por todos
+ * los elementos interactivos para mantener un indicador de foco consistente.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-nebula-400);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Aparición suave al entrar en pantalla, usada por `Reveal.astro`. Solo oculta
+ * el contenido si hay JavaScript para revelarlo y se admite el movimiento.
+ */
+@utility reveal {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 700ms ease-out,
+      translate 700ms ease-out;
+
+    &:not([data-revealed]) {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+}

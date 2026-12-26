@@ -1,0 +1,39 @@
+---
+/**
+ * Avatar de «Contacto» en un marco circular, rodeado por una órbita.
+ *
+ * El fondo violeta del marco se ve tras las imágenes con transparencia.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  /** Imagen del avatar; se recorta en círculo. */
+  avatar: ImageMetadata;
+}
+
+const { avatar } = Astro.props;
+---
+
+<div class="relative size-52 md:size-60">
+  <div
+    class="absolute inset-4 overflow-hidden rounded-full border border-outline bg-[radial-gradient(circle_at_50%_40%,var(--color-nebula-700),var(--color-surface)_75%)]"
+  >
+    <Image
+      src={avatar}
+      alt="Avatar de Sebas vestido de astronauta"
+      width={416}
+      height={416}
+      class="size-full object-cover"
+    />
+  </div>
+  <svg
+    viewBox="0 0 240 240"
+    fill="none"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 size-full motion-safe:animate-orbit"
+  >
+    <circle cx="120" cy="120" r="114" stroke-dasharray="2 8" class="stroke-nebula-400/60"></circle>
+    <circle cx="200.6" cy="39.4" r="5" class="fill-nebula-400"></circle>
+  </svg>
+</div>

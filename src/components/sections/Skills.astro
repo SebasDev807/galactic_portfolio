@@ -1,0 +1,90 @@
+---
+/**
+ * Sección «Mis habilidades» de la página de inicio.
+ *
+ * Tras una breve descripción, presenta las tecnologías como un sistema planetario
+ * con TypeScript en el centro, sobre una imagen del espacio con estrellas, una
+ * galaxia, Júpiter y la sonda Voyager 1. Los datos están en `data/skills.ts`.
+ *
+ * El ancla `#habilidades` está en el centro de las órbitas, no en la sección: al
+ * navegar hasta ella, el sistema queda centrado bajo la barra de navegación
+ * (`7rem`, igual que `scroll-pt-28` en `Layout.astro`).
+ */
+import background from '../../assets/backgrounds/bg_3.webp';
+import Reveal from '../ui/Reveal.astro';
+import SectionBackdrop from '../ui/SectionBackdrop.astro';
+import Star from '../ui/Star.astro';
+import SkillsCelestialBodies from './SkillsCelestialBodies.astro';
+import SkillsOrbits from './SkillsOrbits.astro';
+import SkillsVoyager from './SkillsVoyager.astro';
+
+/** Estrellas del fondo, situadas en los márgenes para no competir con los iconos. */
+const stars = [
+  { size: 16, delay: 0, class: 'top-[4%] left-[12%]' },
+  { size: 8, delay: 1.2, class: 'top-[27%] left-[1.5%] max-xl:hidden' },
+  { size: 10, delay: 2.1, class: 'top-[26%] right-[5%] max-xl:hidden' },
+  { size: 7, delay: 0.7, class: 'top-[6%] right-[27%]' },
+  { size: 8, delay: 1.7, class: 'bottom-[6%] left-[31%]' },
+  { size: 14, delay: 2.8, class: 'bottom-[12%] right-[7%]' },
+  { size: 7, delay: 0.4, class: 'bottom-[5%] right-[36%]' },
+  { size: 9, delay: 1.5, class: 'top-[3%] left-[33%]' },
+  { size: 7, delay: 2.4, class: 'top-[12%] left-[22%] max-xl:hidden' },
+  { size: 12, delay: 0.9, class: 'top-[16%] left-[7%] max-xl:hidden' },
+  { size: 6, delay: 1.9, class: 'top-[2%] right-[42%]' },
+  { size: 7, delay: 0.2, class: 'top-[36%] left-[10%] max-xl:hidden' },
+  { size: 13, delay: 2.6, class: 'top-[41%] left-[3%] max-md:hidden' },
+  { size: 8, delay: 1.1, class: 'top-[39%] right-[9%] max-md:hidden' },
+  { size: 6, delay: 2.2, class: 'top-[46%] right-[3%] max-md:hidden' },
+  { size: 9, delay: 0.5, class: 'top-[57%] left-[6%] max-xl:hidden' },
+  { size: 11, delay: 1.4, class: 'top-[62%] right-[4%] max-xl:hidden' },
+  { size: 7, delay: 2.9, class: 'top-[70%] left-[4%]' },
+  { size: 8, delay: 0.3, class: 'bottom-[21%] right-[4%]' },
+  { size: 10, delay: 1.8, class: 'bottom-[3%] right-[18%]' },
+  { size: 6, delay: 2.5, class: 'bottom-[3%] left-[43%]' },
+];
+---
+
+<section
+  aria-labelledby="skills-title"
+  class="relative isolate overflow-hidden"
+>
+  <SectionBackdrop src={background} class="object-[83%] md:object-center" />
+  {
+    stars.map(({ size, delay, class: placement }) => (
+      <Star size={size} delay={delay} class={`absolute -z-10 ${placement}`} />
+    ))
+  }
+
+  <div class="mx-auto max-w-screen-2xl px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+    <Reveal class="text-center">
+      <h2 id="skills-title" class="text-h1 font-bold text-balance">
+        Mis <span class="text-gradient">habilidades</span>
+      </h2>
+      <h3 class="mt-4 text-h4 font-semibold text-nebula-300">Mi universo tecnológico</h3>
+      <!-- `&shy;` permite partir las palabras largas y evita huecos al justificar. -->
+      <div
+        class="mx-auto mt-6 flex max-w-7xl flex-col gap-4 rounded-2xl bg-nebula-700/25 p-5 text-justify text-body-lg text-text-secondary md:p-8"
+      >
+        <p>
+          Cada tecnología es una herra&shy;mienta para explorar nuevas posi&shy;bili&shy;dades. Me
+          interesa el desa&shy;rrollo de aplica&shy;ciones web, la construc&shy;ción de
+          solu&shy;ciones de software y la integra&shy;ción de herra&shy;mientas
+          compu&shy;tacio&shy;nales para resolver problemas complejos.
+        </p>
+        <p>
+          Este es mi eco&shy;sistema tecno&shy;lógico: herra&shy;mientas que utilizo, exploro y sigo
+          incor&shy;poran&shy;do a mi proceso de apren&shy;dizaje y desa&shy;rrollo.
+        </p>
+      </div>
+    </Reveal>
+
+    <div class="relative mx-auto mt-2 max-w-272 md:mt-4">
+      <span id="habilidades" class="absolute top-1/2 scroll-mt-[calc((100svh-7rem)/2)]"></span>
+      <SkillsCelestialBodies />
+      <SkillsVoyager />
+      <Reveal delay={150}>
+        <SkillsOrbits />
+      </Reveal>
+    </div>
+  </div>
+</section>

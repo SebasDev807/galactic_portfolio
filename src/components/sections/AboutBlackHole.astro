@@ -1,0 +1,43 @@
+---
+/**
+ * Agujero negro decorativo de la esquina superior derecha de «Sobre mí».
+ *
+ * Se muestra completo y crece con la ventana, limitado a la zona libre sobre el
+ * texto. Flota suavemente (salvo con movimiento reducido) y se oculta a los
+ * lectores de pantalla (`alt=""`). Requiere un contenedor posicionado.
+ */
+import { Image } from 'astro:assets';
+import blackHole from '../../assets/deep-space/black_hole.webp';
+---
+
+<div
+  class="black-hole pointer-events-none absolute top-2 right-2 -z-10 w-56 opacity-90 motion-safe:animate-float md:-top-8 md:w-64 lg:-top-10 lg:w-88 xl:-top-12 xl:w-md 2xl:-top-14 2xl:w-120"
+>
+  <Image
+    src={blackHole}
+    alt=""
+    widths={[256, 480, 720, blackHole.width]}
+    sizes="(min-width: 96rem) 30rem, (min-width: 80rem) 28rem, (min-width: 64rem) 22rem, 16rem"
+    class="w-full"
+  />
+</div>
+
+<style>
+  /*
+   * La máscara conserva el disco y la esfera y difumina el halo y el ruido que
+   * los rodean en el recorte original. Como los degradados no admiten rotación,
+   * se inclina el contenedor igual que el disco y se endereza la imagen.
+   * Se usa `transform` porque `animate-float` ya anima `rotate`.
+   */
+  .black-hole {
+    --disk-tilt: 16.8deg;
+    transform: rotate(calc(-1 * var(--disk-tilt)));
+    mask-image:
+      radial-gradient(ellipse 51% 16% at center, black 88%, transparent),
+      radial-gradient(circle closest-side, black 50%, transparent 68%);
+  }
+
+  .black-hole > :global(img) {
+    transform: rotate(var(--disk-tilt));
+  }
+</style>

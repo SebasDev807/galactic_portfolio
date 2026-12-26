@@ -1,0 +1,61 @@
+---
+/**
+ * Sonda Voyager 1 que se aleja de Júpiter por la esquina inferior derecha de
+ * «Mis habilidades», la única que dejan libre las órbitas y los demás cuerpos.
+ *
+ * Como la sonda real, avanza con la antena apuntando hacia atrás: la imagen se
+ * inclina (`rotate`) para que su eje siga la trayectoria, ascendente hacia la
+ * derecha. El recorrido es de un solo sentido, porque un vaivén la haría
+ * retroceder: aparece, avanza muy despacio mientras mengua y se desvanece antes
+ * de volver a empezar. Es independiente del ritmo de las órbitas y, con
+ * movimiento reducido, la sonda permanece quieta a mitad del trayecto.
+ *
+ * Tamaño y posición son porcentajes del sistema planetario, por lo que requiere
+ * un contenedor posicionado con sus medidas, dentro de una sección que recorte
+ * lo que sobresale. Es decorativa y se oculta a los lectores de pantalla.
+ */
+import { Image } from 'astro:assets';
+import voyager from '../../assets/spacecraft/voyager_1.webp';
+---
+
+<Image
+  src={voyager}
+  alt=""
+  widths={[192, 288, 432]}
+  sizes="(min-width: 72rem) 13rem, (min-width: 48rem) 19vw, 24vw"
+  class="voyager pointer-events-none absolute right-0 -bottom-[22%] -z-10 w-[24%] md:right-[3%] md:-bottom-[17%] md:w-[19%] xl:-right-[7%] xl:-bottom-[13%]"
+/>
+
+<style>
+  /* Algo menos de luz para igualarla a la escena y un halo que la separa del fondo. */
+  .voyager {
+    rotate: -25deg;
+    opacity: 0.9;
+    filter: brightness(0.92)
+      drop-shadow(0 0 0.5rem color-mix(in srgb, var(--color-nebula-400) 35%, transparent));
+  }
+
+  /* El retardo negativo hace que la sonda ya esté a la vista al cargar la página. */
+  @media (prefers-reduced-motion: no-preference) {
+    .voyager {
+      animation: voyage 80s linear -20s infinite;
+    }
+  }
+
+  @keyframes voyage {
+    from {
+      translate: -45% 12%;
+      scale: 1.06;
+      opacity: 0;
+    }
+    8%,
+    92% {
+      opacity: 0.9;
+    }
+    to {
+      translate: 45% -12%;
+      scale: 0.92;
+      opacity: 0;
+    }
+  }
+</style>

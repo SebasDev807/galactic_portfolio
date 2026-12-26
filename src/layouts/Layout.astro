@@ -1,0 +1,50 @@
+---
+/**
+ * Layout base de todas las páginas.
+ *
+ * Define la estructura HTML del documento, las meta etiquetas y la carga
+ * de los estilos globales y precarga las fuentes críticas, e incluye la barra de navegación y el pie
+ * comunes a todas las páginas. El contenido de la página se inserta en el `<slot />`.
+ *
+ * Los enlaces a anclas se desplazan con suavidad (salvo con movimiento
+ * reducido) y `scroll-pt-28` reserva el alto de la barra de navegación fija.
+ */
+import '../styles/global.css';
+import { site } from '../data/site';
+import Footer from '../components/sections/Footer.astro';
+import Navbar from '../components/sections/Navbar.astro';
+
+interface Props {
+	/** Título de la página. Por defecto, el título del sitio. */
+	title?: string;
+	/** Descripción de la página. Por defecto, la descripción del sitio. */
+	description?: string;
+}
+
+const { title = site.title, description = site.description } = Astro.props;
+---
+
+<html lang={site.lang} class="scroll-pt-28 motion-safe:scroll-smooth">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<!-- Fuentes críticas del primer renderizado: solo Inter normal. -->
+		<link
+			rel="preload"
+			href="/fonts/inter/Inter-VariableFont_opsz,wght.ttf"
+			as="font"
+			type="font/ttf"
+			crossorigin
+		/>
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+	</head>
+	<body class="bg-void text-body text-text-primary">
+		<Navbar />
+		<slot />
+		<Footer />
+	</body>
+</html>

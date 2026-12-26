@@ -1,0 +1,209 @@
+---
+/**
+ * Sistema planetario de «Mis habilidades»: la tecnología principal en el centro
+ * y las demás recorriendo órbitas concéntricas.
+ *
+ * La profundidad se consigue solo con CSS: el plano de las órbitas se achata
+ * (`--squash`) y se ladea (`--roll`), y los planetas crecen al acercarse y
+ * menguan al alejarse. Cada órbita gira como un todo; sus planetas deshacen ese
+ * giro (`upright`) y la deformación (`billboard`) para mirar siempre al frente.
+ * No se usa `preserve-3d` porque Chrome recorta los nombres al ordenar las capas.
+ *
+ * Todo se mide en `cqw` (porcentaje del ancho del sistema) y se ajusta con las
+ * variables de `.system`: en móvil el plano se ve desde arriba, porque una
+ * elipse estrecha juntaría los planetas, y se va inclinando en tablet y
+ * escritorio.
+ *
+ * Al señalar o enfocar un planeta, el sistema se detiene y los demás se atenúan,
+ * salvo TypeScript, que sigue encendido porque todo depende de él. Al señalar
+ * TypeScript nada se atenúa y las órbitas se iluminan. Con movimiento reducido, los planetas permanecen quietos en su posición inicial.
+ */
+import { coreSkill, skillOrbits } from '../../data/skills';
+import SkillPlanet from './SkillPlanet.astro';
+
+/**
+ * Movimiento de cada órbita, de dentro hacia fuera.
+ *
+ * - `duration`: segundos por vuelta desde 1280px.
+ * - `angles`: grados iniciales de cada planeta, en el orden de `skillOrbits`; debe
+ *   haber uno por tecnología. Entre órbitas vecinas se separan al menos 20° para
+ *   que los nombres no se pisen en móvil. Por eso la exterior, con un planeta
+ *   más, no los reparte por igual: dos comparten hueco entre los de la intermedia.
+ */
+const orbits = [
+  { duration: 90, angles: [0, 90, 180, 270] },
+  { duration: 130, angles: [40, 130, 220, 310] },
+  { duration: 180, angles: [80, 175, 270, 330, 20] },
+];
+---
+
+<div class="@container mx-auto max-w-272">
+  <div class="system relative">
+    <div class="scene absolute top-1/2 left-1/2">
+      {
+        skillOrbits.map((_, orbitIndex) => (
+          <div
+            aria-hidden="true"
+            class="path rounded-full border-2 border-nebula-400/50 transition-colors duration-300"
+            style={{ '--index': orbitIndex }}
+          />
+        ))
+      }
+
+      <div class="body">
+        <div class="billboard">
+          <SkillPlanet skill={coreSkill} core />
+        </div>
+      </div>
+
+      {
+        skillOrbits.map((skills, orbitIndex) => (
+          <ul
+            class="orbit motion-safe:animate-orbit"
+            style={{ '--index': orbitIndex, '--duration': `${orbits[orbitIndex].duration}s` }}
+          >
+            {skills.map((skill, index) => (
+              <li
+                class="body"
+                style={{ '--angle': orbits[orbitIndex].angles[index] }}
+              >
+                <div class="upright motion-safe:animate-orbit">
+                  <div class="billboard depth">
+                    <SkillPlanet skill={skill} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .system {
+    --squash: 1;
+    --roll: 0deg;
+    --depth: 0.06;
+    --first-radius: 17.5cqw;
+    --orbit-gap: 13cqw;
+    --core-size: 12cqw;
+    --planet-size: 9cqw;
+    --turn: 120s;
+    height: 100cqw;
+  }
+
+  @media (width >= 48rem) {
+    .system {
+      --squash: 0.72;
+      --roll: -5deg;
+      --depth: 0.12;
+      --first-radius: 19cqw;
+      --orbit-gap: 13.5cqw;
+      --planet-size: 6.5cqw;
+      height: 78cqw;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .system {
+      --squash: 0.59;
+      --roll: -6deg;
+      --depth: 0.15;
+      --first-radius: 20.5cqw;
+      --core-size: 11cqw;
+      --planet-size: 5cqw;
+      height: 66cqw;
+    }
+  }
+
+  .scene {
+    transform: rotate(var(--roll)) scaleY(var(--squash));
+  }
+
+  .path,
+  .orbit,
+  .body {
+    position: absolute;
+  }
+
+  .path,
+  .orbit {
+    --radius: calc(var(--first-radius) + var(--index) * var(--orbit-gap));
+  }
+
+  /* El trazo se desvanece hacia el fondo para reforzar la profundidad. */
+  .path {
+    inset: calc(-1 * var(--radius));
+    mask-image: linear-gradient(rgb(0 0 0 / 0.25), black);
+  }
+
+  /* Lleva cada cuerpo a su punto de la órbita sin inclinarlo. */
+  .body {
+    --turned: calc(var(--angle, 0) * 1deg);
+    transform: translate(-50%, -50%) rotate(var(--turned)) translateX(var(--radius, 0px))
+      rotate(calc(-1 * var(--turned)));
+  }
+
+  .billboard {
+    transform: scaleY(calc(1 / var(--squash))) rotate(calc(-1 * var(--roll)));
+  }
+
+  /* Tamaño según la posición inicial; es el definitivo con movimiento reducido. */
+  .depth {
+    scale: calc(1 + var(--depth) * sin(var(--turned)));
+  }
+
+  /*
+   * Hasta 1280px, un ritmo común (`--turn`) conserva el desfase entre órbitas:
+   * los nombres ocupan más en proporción y se pisarían al adelantarse.
+   */
+  .orbit,
+  .upright {
+    animation-duration: var(--turn);
+  }
+
+  .upright {
+    animation-direction: reverse;
+  }
+
+  @media (width >= 80rem) {
+    .orbit {
+      --turn: var(--duration);
+    }
+  }
+
+  /*
+   * Media vuelta acercándose y media alejándose. El retardo negativo sitúa a
+   * cada planeta en la fase que le corresponde por su ángulo inicial.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .depth {
+      animation: approach calc(var(--turn) / 2) ease-in-out infinite alternate;
+      animation-delay: calc(var(--turn) * (var(--angle) + 90) / -360);
+    }
+  }
+
+  @keyframes approach {
+    from {
+      scale: calc(1 - var(--depth));
+    }
+    to {
+      scale: calc(1 + var(--depth));
+    }
+  }
+
+  .system:has(:global(.planet:is(:hover, :has(:focus-visible)))) :is(.orbit, .upright, .depth) {
+    animation-play-state: paused;
+  }
+
+  .system:has(:global(.planet:not(.core):is(:hover, :has(:focus-visible))))
+    :global(.planet:not(.core, :hover, :has(:focus-visible))) {
+    opacity: 0.35;
+  }
+
+  .system:has(:global(.core:is(:hover, :has(:focus-visible)))) .path {
+    border-color: var(--color-nebula-300);
+  }
+</style>

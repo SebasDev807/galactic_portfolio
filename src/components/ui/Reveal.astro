@@ -1,0 +1,44 @@
+---
+/**
+ * Contenedor que hace aparecer su contenido al entrar en el área visible.
+ *
+ * El contenido se funde y sube ligeramente una sola vez, sin alterar el
+ * desplazamiento ni la maquetación. Los estilos están en la utilidad `reveal`:
+ * sin JavaScript o con movimiento reducido, el contenido se muestra siempre.
+ */
+interface Props {
+  /** Milisegundos de espera, para escalonar elementos contiguos. Por defecto, `0`. */
+  delay?: number;
+  /** Clases adicionales del contenedor. */
+  class?: string;
+}
+
+const { delay = 0, class: className } = Astro.props;
+---
+
+<div data-reveal style={{ transitionDelay: `${delay}ms` }} class:list={['reveal', className]}>
+  <slot />
+</div>
+
+<script>
+  /**
+   * Marca con `data-revealed` cada elemento `data-reveal` cuando asoma en la
+   * ventana y deja de observarlo, de modo que la animación no se repite.
+   */
+  function setupReveal(): void {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          target.setAttribute('data-revealed', '');
+          observer.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+
+    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+  }
+
+  setupReveal();
+</script>

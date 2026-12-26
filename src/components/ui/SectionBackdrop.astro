@@ -1,0 +1,39 @@
+---
+/**
+ * Imagen de fondo decorativa que cubre toda una sección.
+ *
+ * Se recorta según la proporción de la sección y se desvanece arriba y abajo
+ * para enlazar sin cortes con las contiguas. No tiene variantes por tamaño: al
+ * cubrir secciones tan altas, el móvil también necesita la imagen completa.
+ *
+ * Requiere una sección posicionada con su propio contexto de apilamiento
+ * (`relative isolate`), en la que queda detrás de todo lo demás.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  /** Imagen que se muestra. */
+  src: ImageMetadata;
+  /** Clases adicionales, por ejemplo `object-left` para ajustar el encuadre. */
+  class?: string;
+}
+
+const { src, class: className } = Astro.props;
+---
+
+<Image
+  src={src}
+  alt=""
+  quality={90}
+  class:list={[
+    'backdrop pointer-events-none absolute inset-0 -z-20 size-full object-cover',
+    className,
+  ]}
+/>
+
+<style>
+  .backdrop {
+    mask-image: linear-gradient(transparent, black 20%, black 80%, transparent);
+  }
+</style>

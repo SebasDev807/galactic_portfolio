@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import Skills from '../components/sections/Skills.astro';
+import Projects from '../components/sections/Projects.astro';
+import Contact from '../components/sections/Contact.astro';
+import Button from '../components/ui/Button.astro';
+import { contactCta } from '../data/navigation';
+---
+
+<Layout>
+	<main>
+		<Hero>
+			<div class="flex flex-col gap-3 text-center md:text-left">
+				<p class="text-h4 font-semibold text-text-muted uppercase">Hola, soy Sebas.</p>
+				<h1 class="text-display font-bold text-balance">
+					Bienvenido a mi <span class="text-gradient">universo digital</span>
+				</h1>
+				<!-- `&shy;` permite partir las palabras largas y evita huecos al justificar. -->
+				<p class="mx-auto mt-3 max-w-xl text-justify text-h4 text-text-secondary md:mx-0">
+					Desarrollador full stack con la cabeza en el código y los ojos en el espacio. Creo
+					aplicaciones web y simu&shy;la&shy;dores aero&shy;espa&shy;ciales.
+				</p>
+				<div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
+					<Button href="/#proyectos">Ver proyectos</Button>
+					<Button href={contactCta.href} variant="secondary">Contáctame</Button>
+				</div>
+				<div class="mt-5 flex flex-col gap-1 text-body-lg text-balance">
+					<p class="font-semibold text-text-primary">
+						Tecnólogo en desarrollo de software · Desarrollador web
+					</p>
+					<p class="text-text-secondary">
+						Estudiante de ingeniería, rumbo a la astrocomputación: donde el código ayuda a descifrar
+						el cosmos.
+					</p>
+				</div>
+			</div>
+		</Hero>
+		<About />
+		<Skills />
+		<Projects />
+		<Contact />
+	</main>
+</Layout>

@@ -1,0 +1,84 @@
+---
+/**
+ * Trayectoria de «Sobre mí», representada como una ruta espacial de tres etapas.
+ *
+ * En escritorio las etapas se escalonan sobre una curva de ascenso; en móvil se
+ * apilan junto a una línea vertical. El último tramo, discontinuo, indica que
+ * el viaje continúa.
+ *
+ * La curva comparte medidas con la lista: cada columna equivale a 100 unidades
+ * del `viewBox` y la altura se mide en píxeles, así que los márgenes de `offset`
+ * deben coincidir con los puntos del trazado (centro del nodo = margen + 8px).
+ */
+import Reveal from '../ui/Reveal.astro';
+
+/** Etapas en orden cronológico, con su altura sobre la curva en escritorio. */
+const milestones = [
+  {
+    stage: 'Despegue',
+    title: 'Tecnólogo en desarrollo de software',
+    description: 'La base: construir aplicaciones web completas, de la interfaz al servidor.',
+    offset: 'md:mt-[136px]',
+  },
+  {
+    stage: 'En órbita',
+    title: 'Estudiante de ingeniería informática',
+    description: 'La etapa actual: profundizar en los fundamentos mientras sigo creando.',
+    offset: 'md:mt-[56px]',
+  },
+  {
+    stage: 'Destino',
+    title: 'Astrocomputación',
+    description: 'El rumbo: poner el código al servicio de la exploración del cosmos.',
+    offset: 'md:mt-[16px]',
+  },
+];
+---
+
+<div class="relative mt-20 md:mt-28">
+  <svg
+    viewBox="0 0 300 160"
+    preserveAspectRatio="none"
+    fill="none"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 hidden h-40 w-full md:block"
+  >
+    <path
+      d="M0 144C40 136 65 84 100 64S165 30 200 24"
+      vector-effect="non-scaling-stroke"
+      stroke-width="2"
+      class="stroke-nebula-500"></path>
+    <path
+      d="M200 24C235 18 265 10 300 2"
+      vector-effect="non-scaling-stroke"
+      stroke-width="2"
+      stroke-dasharray="3 9"
+      class="stroke-starlight/60"></path>
+  </svg>
+
+  <ol aria-label="Trayectoria" class="grid md:grid-cols-3">
+    {
+      milestones.map(({ stage, title, description, offset }, index) => (
+        <li class:list={['group', offset]}>
+          <Reveal
+            delay={index * 150}
+            class="relative pb-10 pl-10 group-last:pb-0 md:pt-8 md:pr-8 md:pb-0 md:pl-0"
+          >
+            {/* Tramo vertical hasta la etapa siguiente, solo en móvil. */}
+            <span
+              aria-hidden="true"
+              class="absolute top-4 -bottom-2 left-[7px] w-0.5 bg-linear-to-b from-nebula-500 to-nebula-700 group-last:hidden md:hidden"
+            />
+            <span
+              aria-hidden="true"
+              class="absolute top-2 left-0 size-4 rounded-full border-2 border-nebula-400 bg-void group-last:border-starlight group-last:bg-starlight md:top-0 md:-translate-x-1/2 md:group-first:translate-x-0"
+            />
+            <p class="text-body font-semibold text-nebula-300">{stage}</p>
+            <h3 class="mt-1 font-heading text-h4 font-semibold text-balance">{title}</h3>
+            <p class="mt-2 max-w-sm text-body-lg text-text-secondary">{description}</p>
+          </Reveal>
+        </li>
+      ))
+    }
+  </ol>
+</div>

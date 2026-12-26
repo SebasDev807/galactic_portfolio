@@ -1,0 +1,46 @@
+---
+/**
+ * Campo de formulario con su etiqueta asociada.
+ *
+ * Se renderiza como `<textarea>` cuando recibe `rows` y como `<input>` en caso
+ * contrario. Siempre es obligatorio.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+  /** Nombre con el que se envía el campo; también se usa como `id`. */
+  name: string;
+  /** Texto de la etiqueta. */
+  label: string;
+  /** Tipo del `<input>`. Por defecto, `text`. */
+  type?: 'text' | 'email';
+  /** Dato que el navegador puede autocompletar. */
+  autocomplete?: HTMLAttributes<'input'>['autocomplete'];
+  /** Líneas visibles. Si se indica, el campo admite varias líneas. */
+  rows?: number;
+}
+
+const { name, label, type = 'text', autocomplete, rows } = Astro.props;
+
+const id = `field-${name}`;
+const control =
+  'focus-ring mt-2 block w-full rounded-xl border border-outline bg-deep px-4 py-3 text-body text-text-primary transition-colors hover:border-nebula-500';
+---
+
+<div>
+  <label for={id} class="text-body font-medium">{label}</label>
+  {
+    rows ? (
+      <textarea id={id} name={name} rows={rows} required class:list={[control, 'resize-y']} />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        autocomplete={autocomplete}
+        required
+        class={control}
+      />
+    )
+  }
+</div>

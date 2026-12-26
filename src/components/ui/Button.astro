@@ -1,0 +1,80 @@
+---
+/**
+ * Botón reutilizable del sistema de diseño.
+ *
+ * Se renderiza como enlace (`<a>`) cuando recibe `href` y como `<button>`
+ * en caso contrario, de modo que la semántica corresponda a la acción:
+ * navegar o ejecutar algo. El contenido se inserta en el `<slot />` y
+ * admite texto e iconos (quedan separados por `gap-2`).
+ *
+ * Variantes:
+ * - `primary`: acción principal, con el gradiente oficial. Una por vista.
+ * - `secondary`: acción alternativa, con borde violeta y fondo transparente.
+ * - `ghost`: acción discreta, sin borde ni fondo hasta el hover.
+ *
+ * Tamaños: `sm`, `md` (por defecto) y `lg`.
+ *
+ * El resto de atributos (`aria-*`, `target`, `disabled`, etc.) se reenvían
+ * al elemento renderizado. `disabled` solo aplica cuando es un `<button>`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+/** Estilo visual del botón. */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+
+/** Tamaño del botón: controla el relleno y el tamaño del texto. */
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+type Props = Omit<HTMLAttributes<'button'>, 'type'> &
+  Pick<HTMLAttributes<'a'>, 'target' | 'rel' | 'download'> & {
+    /** Estilo visual. Por defecto, `primary`. */
+    variant?: ButtonVariant;
+    /** Tamaño. Por defecto, `md`. */
+    size?: ButtonSize;
+    /** Destino del enlace. Si se indica, se renderiza un `<a>`. */
+    href?: string;
+    /** Tipo del `<button>`. Por defecto, `button` para no enviar formularios. */
+    type?: 'button' | 'submit' | 'reset';
+  };
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const base =
+  'focus-ring inline-flex items-center justify-center gap-2 rounded-xl font-semibold leading-none whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50';
+
+const variants: Record<ButtonVariant, string> = {
+  primary:
+    'bg-gradient-primary text-text-primary hover:brightness-110 active:brightness-95 disabled:hover:brightness-100',
+  secondary:
+    'border border-nebula-500 text-nebula-300 hover:bg-surface-hover hover:text-text-primary active:bg-surface disabled:hover:bg-transparent',
+  ghost:
+    'text-text-secondary hover:bg-surface-hover hover:text-text-primary active:bg-surface disabled:hover:bg-transparent',
+};
+
+const sizes: Record<ButtonSize, string> = {
+  sm: 'px-6 py-3.5 text-body',
+  md: 'px-7 py-4.5 text-body-lg lg:px-8',
+  lg: 'px-10 py-5.5 text-body-lg',
+};
+
+const classes = [base, variants[variant], sizes[size], className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...attrs}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...attrs}>
+      <slot />
+    </button>
+  )
+}

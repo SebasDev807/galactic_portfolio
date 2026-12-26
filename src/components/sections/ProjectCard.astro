@@ -1,0 +1,96 @@
+---
+/**
+ * Tarjeta de un proyecto: captura, descripción, tecnologías y acciones.
+ *
+ * Solo muestra los botones de los enlaces que el proyecto define. Las descargas,
+ * una por sistema operativo, y la demo son la acción principal; el repositorio,
+ * la secundaria.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  /** Proyecto de la colección `projects`. */
+  project: CollectionEntry<'projects'>;
+}
+
+const { title, description, tags, cover, coverAlt, url, repository, downloads } =
+  Astro.props.project.data;
+
+/** Icono de cada sistema operativo con descarga disponible. */
+const platformIcons: Record<(typeof downloads)[number]['platform'], string> = {
+  Windows: 'simple-icons:windows',
+  Linux: 'simple-icons:linux',
+};
+---
+
+<article
+  class="flex h-full flex-col overflow-hidden rounded-2xl border border-outline bg-surface transition-colors hover:border-nebula-500"
+>
+  <Image
+    src={cover}
+    alt={coverAlt}
+    widths={[480, 800, 1120]}
+    sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
+    class="aspect-8/5 w-full border-b border-outline object-cover"
+  />
+
+  <div class="flex flex-1 flex-col p-6">
+    <h3 class="text-h4 font-semibold">{title}</h3>
+    <p class="mt-3 text-body text-text-secondary">{description}</p>
+    <ul aria-label="Tecnologías" class="mt-5 mb-6 flex flex-wrap gap-2">
+      {
+        tags.map((tag) => (
+          <li class="rounded-full bg-nebula-900 px-3 py-1 text-caption text-nebula-300">{tag}</li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-auto flex flex-wrap gap-3">
+      {
+        downloads.map(({ file, platform, size }) => (
+          <Button href={file} download size="sm" class="flex-1">
+            <Icon name={platformIcons[platform]} aria-hidden="true" class="size-4" />
+            Instalar en {platform}
+            <span class="sr-only">
+              : descargar {title}, {size}
+            </span>
+          </Button>
+        ))
+      }
+      {
+        url && (
+          <Button href={url} target="_blank" rel="noopener" size="sm" class="flex-1">
+            Ver demo
+            <span class="sr-only">de {title} (se abre en otra pestaña)</span>
+          </Button>
+        )
+      }
+      {
+        repository && (
+          <Button
+            href={repository}
+            target="_blank"
+            rel="noopener"
+            variant="secondary"
+            size="sm"
+            class="flex-1"
+          >
+            <Icon name="simple-icons:github" aria-hidden="true" class="size-4" />
+            Repositorio
+            <span class="sr-only">de {title} (se abre en otra pestaña)</span>
+          </Button>
+        )
+      }
+    </div>
+    {
+      downloads.length > 0 && (
+        <p aria-hidden="true" class="mt-3 text-caption text-text-muted">
+          {downloads.map(({ platform, size }) => `${platform}: ${size}`).join(' · ')}
+        </p>
+      )
+    }
+  </div>
+</article>

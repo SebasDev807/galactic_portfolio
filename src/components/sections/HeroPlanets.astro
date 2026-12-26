@@ -1,0 +1,44 @@
+---
+/**
+ * Planetas decorativos que rodean al astronauta del hero.
+ *
+ * Los tamaños respetan el orden real (Saturno, Neptuno, Marte y la Luna), pero
+ * con las diferencias comprimidas: a escala exacta, la Luna sería invisible
+ * junto a Saturno. Los anchos compensan además el margen de cada imagen.
+ *
+ * Tamaño y posición son porcentajes del contenedor de la ilustración, así que
+ * el conjunto se escala con ella. Son semitransparentes, flotan suavemente
+ * (salvo con movimiento reducido) y se ocultan a los lectores de pantalla
+ * (`alt=""`). Requiere un contenedor posicionado, dentro de un contexto de
+ * apilamiento que permita situarlos detrás del astronauta.
+ */
+import { Image } from 'astro:assets';
+import saturn from '../../assets/planets/saturn.webp';
+import neptune from '../../assets/planets/neptune.webp';
+import mars from '../../assets/planets/mars.webp';
+import moon from '../../assets/planets/moon.webp';
+
+/** `width` es el ancho del archivo generado: el doble del mostrado, aproximadamente. */
+const planets = [
+  { src: saturn, width: 480, delay: 0, class: 'w-[38%] top-[78%] left-[-20%]' },
+  { src: neptune, width: 300, delay: 3, class: 'w-[23%] top-[2%] left-[82%]' },
+  { src: mars, width: 200, delay: 6, class: 'w-[15%] top-[22%] left-0' },
+  { src: moon, width: 100, delay: 9, class: 'w-[7%] top-[72%] left-[94%]' },
+];
+---
+
+{
+  planets.map(({ src, width, delay, class: placement }) => (
+    <Image
+      src={src}
+      alt=""
+      width={width}
+      loading="eager"
+      style={{ animationDelay: `${-delay}s` }}
+      class:list={[
+        'pointer-events-none absolute -z-10 opacity-75 motion-safe:animate-float',
+        placement,
+      ]}
+    />
+  ))
+}
